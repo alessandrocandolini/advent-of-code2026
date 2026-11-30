@@ -1,3 +1,5 @@
+[![Compile and run tests](https://github.com/alessandrocandolini/advent-of-code2026/actions/workflows/ci.yml/badge.svg)](https://github.com/alessandrocandolini/advent-of-code2026/actions/workflows/ci.yml)
+
 # advent-of-code2026
 
 ## How to build and run locally
