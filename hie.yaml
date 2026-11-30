@@ -1,0 +1,14 @@
+cradle:
+  stack:
+    componentsToLoad:
+      - "advent-of-code2026:lib"
+      - "advent-of-code2026:test:advent-of-code2026-test"
+    components:
+      - path: "./src"
+        component: "advent-of-code2026:lib"
+
+      - path: "./app/Main.hs"
+        component: "advent-of-code2026:exe:advent-of-code2026"
+
+      - path: "./test"
+        component: "advent-of-code2026:test:advent-of-code2026-test"
