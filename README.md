@@ -31,47 +31,47 @@ which generates a textual and HTML report. Tests are run in the CI and test cove
 
 To **run the executable via stack**,
 ```
-stack exec advent-of-code2026
+stack exec aoc2026
 ```
 or passing arguments
 ```
-stack exec advent-of-code2026 -- solve -d <day> -f <filename>
+stack exec aoc2026 -- solve -d <day> -f <filename>
 ```
 
-To copy the executable to the project root and run it as `./advent-of-code2026`,
+To copy the executable to the project root and run it as `./aoc2026`,
 ```
 stack build --copy-bins --local-bin-path .
-./advent-of-code2026
+./aoc2026
 ```
 
 To **install** the executable under `~/.local/bin`,
 ```
 stack install
 ```
-and the executable can be run with `advent-of-code2026` or passing arguments like
+and the executable can be run with `aoc2026` or passing arguments like
 ```
-advent-of-code2026 solve -d 1 -f input
+aoc2026 solve -d 1 -f input
 ```
 assuming `~/.local/bin` is in the `$PATH` variable.
 
 To get more insights into runtime performance, it's possible to extract information from the Haskell RTS:
 ```
-advent-of-code2026 solve -d <day> -f <filename> +RTS -s -N1
+aoc2026 solve -d <day> -f <filename> +RTS -s -N1
 ```
 
 For example, for day 1:
 ```
-advent-of-code2026 solve -d 1 -f input +RTS -s -N1
+aoc2026 solve -d 1 -f input +RTS -s -N1
 ```
 
 From standard input:
 ```
-advent-of-code2026 solve -d 1 --with-input +RTS -s -N1 < input
+aoc2026 solve -d 1 --with-input +RTS -s -N1 < input
 ```
 
 From `pbpaste` on macOS:
 ```
-advent-of-code2026 solve -d 1 --with-input +RTS -s -N1 < <(pbpaste)
+aoc2026 solve -d 1 --with-input +RTS -s -N1 < <(pbpaste)
 ```
 
 To run a version of **ghci** compatible with the resolver
@@ -96,26 +96,26 @@ Thanks to [optparse-applicative](https://hackage.haskell.org/package/optparse-ap
 
 From **file**:
 ```
-advent-of-code2026 solve -d 1 -f input
+aoc2026 solve -d 1 -f input
 ```
 
 From **standard input**:
 ```
-advent-of-code2026 solve -d 1 --with-input < input
+aoc2026 solve -d 1 --with-input < input
 ```
 or
 ```
-cat input | advent-of-code2026 solve -d 1 --with-input
+cat input | aoc2026 solve -d 1 --with-input
 ```
 
 From **pbpaste** on macOS:
 ```
-advent-of-code2026 solve -d 1 --with-input < <(pbpaste)
+aoc2026 solve -d 1 --with-input < <(pbpaste)
 ```
 
 Pass `-v` or `--verbose` before the command to enable verbose output:
 ```
-advent-of-code2026 -v solve -d 1 -f input
+aoc2026 -v solve -d 1 -f input
 ```
 The flag is passed to each day's `program`; the starter solutions print the same result in either mode until you add diagnostic output.
 
@@ -124,6 +124,6 @@ The flag is passed to each day's `program`; the starter solutions print the same
 The year is required:
 ```
 export AOC_SESSION=<insert the cookie value>
-advent-of-code2026 stats -y <year>
-advent-of-code2026 stats -y <year> --json
+aoc2026 stats -y <year>
+aoc2026 stats -y <year> --json
 ```
