@@ -8,7 +8,7 @@ cradle:
         component: "advent-of-code2026:lib"
 
       - path: "./app/Main.hs"
-        component: "advent-of-code2026:exe:advent-of-code2026"
+        component: "advent-of-code2026:exe:aoc2026"
 
       - path: "./test"
         component: "advent-of-code2026:test:advent-of-code2026-test"

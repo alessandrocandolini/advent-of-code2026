@@ -50,7 +50,7 @@ library:
   source-dirs: src
 
 executables:
-  advent-of-code2026:
+  aoc2026:
     main:                Main.hs
     source-dirs:         app
     ghc-options:
