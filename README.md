@@ -1,4 +1,4 @@
-[![Compile and run tests](https://github.com/alessandrocandolini/advent-of-code2026/actions/workflows/ci.yml/badge.svg)](https://github.com/alessandrocandolini/advent-of-code2026/actions/workflows/ci.yml)
+[![Compile and run tests](https://github.com/alessandrocandolini/advent-of-code2026/actions/workflows/ci.yml/badge.svg)](https://github.com/alessandrocandolini/advent-of-code2026/actions/workflows/ci.yml) [![codecov](https://codecov.io/gh/alessandrocandolini/advent-of-code2026/graph/badge.svg?token=rh1YPyVrm0)](https://codecov.io/gh/alessandrocandolini/advent-of-code2026)
 
 # advent-of-code2026
 
