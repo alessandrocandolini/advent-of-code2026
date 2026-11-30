@@ -1,4 +1,4 @@
-[![Compile and run tests](https://github.com/alessandrocandolini/advent-of-code2026/actions/workflows/ci.yml/badge.svg)](https://github.com/alessandrocandolini/advent-of-code2026/actions/workflows/ci.yml) [![codecov](https://codecov.io/gh/alessandrocandolini/advent-of-code2026/graph/badge.svg?token=rh1YPyVrm0)](https://codecov.io/gh/alessandrocandolini/advent-of-code2026)
+[![Compile and run tests](https://github.com/alessandrocandolini/advent-of-code2026/actions/workflows/ci.yml/badge.svg)](https://github.com/alessandrocandolini/advent-of-code2026/actions/workflows/ci.yml) [![codecov](https://codecov.io/gh/alessandrocandolini/advent-of-code2026/graph/badge.svg?token=rh1YPyVrm0)](https://codecov.io/gh/alessandrocandolini/advent-of-code2026) [![Completion Status](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/alessandrocandolini/advent-of-code2026/main/.github/badges/completion.json)](https://adventofcode.com/2026)
 
 # advent-of-code2026
 
