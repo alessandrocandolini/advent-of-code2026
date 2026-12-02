@@ -32,6 +32,7 @@ dependencies:
 - aeson
 - aeson-pretty
 - array
+- int-like
 
 default-extensions:
 - OverloadedStrings
