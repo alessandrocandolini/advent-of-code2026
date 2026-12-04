@@ -1,5 +1,4 @@
 {-# LANGUAGE DerivingVia #-}
-{-# LANGUAGE ExplicitForAll #-}
 
 module Day2 where
 
@@ -7,7 +6,7 @@ import Args (Verbosity)
 import Control.Applicative ((<|>))
 import qualified Control.Monad.Combinators.NonEmpty as NE
 import Data.Bifunctor (Bifunctor (first))
-import Data.Foldable (fold)
+import Data.Foldable1 (fold1)
 import Data.Functor (($>))
 import Data.List.NonEmpty (NonEmpty)
 import qualified Data.List.NonEmpty as N
@@ -18,7 +17,11 @@ import Data.Void (Void)
 import Text.Megaparsec (MonadParsec (eof), Parsec, errorBundlePretty, runParser)
 import Text.Megaparsec.Char (char)
 
-data Solution = Solution Distance Distance deriving (Eq, Show)
+data Solution = Solution
+  { solution1 :: Distance
+  , solution2 :: Distance
+  }
+  deriving (Eq, Show)
 
 program :: Verbosity -> T.Text -> IO ()
 program _ = print . solve
@@ -39,26 +42,24 @@ data Colour
 
 newtype Distance = Distance Int
   deriving (Eq, Show, Ord) via Int
-  deriving (Semigroup, Monoid) via (Sum Int)
+  deriving (Semigroup) via (Sum Int)
 
 colours :: [Colour]
-colours = enumFrom (toEnum 0)
+colours = [minBound .. maxBound]
 
 distance :: Colour -> Colour -> Distance
-distance origin destination =
-  let
-    size = length colours
-    normalise n
-      | n > 0 && n < size = n
-      | otherwise = n + size
-   in
-    (Distance . normalise) (fromEnum destination - fromEnum origin)
+distance origin destination = (Distance . normalise) (fromEnum destination - fromEnum origin)
+ where
+  size = length colours
+  normalise n
+    | n > 0 = n
+    | otherwise = n + size
 
 distances :: Colour -> NonEmpty Colour -> NonEmpty Distance
 distances origin destinations = uncurry distance <$> N.zip (origin N.<| destinations) destinations
 
 totalDistance :: Colour -> NonEmpty Colour -> Distance
-totalDistance origin = fold . distances origin
+totalDistance origin = fold1 . distances origin
 
 startingColour :: Colour
 startingColour = Red

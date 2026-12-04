@@ -5,12 +5,8 @@ module Day2Spec where
 import Data.List.NonEmpty (NonEmpty)
 import qualified Data.List.NonEmpty as N
 import qualified Data.Text as T
-import qualified Data.Text.IO as T
-import qualified Data.Vector.Generic.Mutable as N
 import Day2
 import Test.Hspec
-import Test.Hspec.QuickCheck
-import Test.QuickCheck
 
 rawProgram1 :: T.Text
 rawProgram1 = "roygbv"
@@ -86,8 +82,35 @@ spec = describe "Day 2" $ do
   it "parse example 3" $
     parse rawProgram3 `shouldBe` Right program3
 
+  it "parse example 4" $
+    parse rawProgram4 `shouldBe` Right program4
+
+  it "parse example 5" $
+    parse rawProgram5 `shouldBe` Right program5
+
   it "rearrange example 4" $
     rearrange program4 `shouldBe` program4'
 
   it "rearrange example 5" $
     rearrange program5 `shouldBe` program5'
+
+  it "solve example 1 part 1" $
+    fmap solution1 (solve rawProgram1) `shouldBe` Right (Distance 11)
+
+  it "solve example 2 part 1" $
+    fmap solution1 (solve rawProgram2) `shouldBe` Right (Distance 30)
+
+  it "solve example 3 part 1" $
+    fmap solution1 (solve rawProgram3) `shouldBe` Right (Distance 35)
+
+  it "solve example 4 part 2" $
+    fmap solution2 (solve rawProgram4) `shouldBe` Right (Distance 32)
+
+  it "solve example 5 part 2" $
+    fmap solution2 (solve rawProgram5) `shouldBe` Right (Distance 33)
+
+  it "solve example 6 part 2" $
+    fmap solution2 (solve "groovyyoyo") `shouldBe` Right (Distance 55)
+
+  it "solve example 7 part 2" $
+    fmap solution2 (solve "roygbvroygbvroygbv") `shouldBe` Right (Distance 103)
