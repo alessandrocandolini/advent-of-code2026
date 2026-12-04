@@ -11,6 +11,7 @@ import Data.Foldable (fold)
 import Data.Functor (($>))
 import Data.List.NonEmpty (NonEmpty)
 import qualified Data.List.NonEmpty as N
+import Data.Ord (Down (Down))
 import Data.Semigroup (Sum (..))
 import qualified Data.Text as T
 import Data.Void (Void)
@@ -37,7 +38,7 @@ data Colour
   deriving (Eq, Show, Enum, Bounded)
 
 newtype Distance = Distance Int
-  deriving (Eq, Show) via Int
+  deriving (Eq, Show, Ord) via Int
   deriving (Semigroup, Monoid) via (Sum Int)
 
 colours :: [Colour]
@@ -59,11 +60,17 @@ distances origin destinations = uncurry distance <$> N.zip (origin N.<| destinat
 totalDistance :: Colour -> NonEmpty Colour -> Distance
 totalDistance origin = fold . distances origin
 
+startingColour :: Colour
+startingColour = Red
+
 solve1 :: NonEmpty Colour -> Distance
-solve1 = totalDistance Red
+solve1 = totalDistance startingColour
 
 solve2 :: NonEmpty Colour -> Distance
-solve2 = solve1
+solve2 = solve1 . rearrange
+
+rearrange :: NonEmpty Colour -> NonEmpty Colour
+rearrange = N.sortOn (Down . distance startingColour)
 
 type Parser = Parsec Void T.Text
 

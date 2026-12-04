@@ -27,11 +27,29 @@ program2 = [Violet, Blue, Green, Yellow, Orange, Red]
 rawProgram3 :: T.Text
 rawProgram3 = "vvvvvv"
 
+nreplicate :: Int -> a -> NonEmpty a
+nreplicate n a = a N.:| replicate (n - 1) a
+
 program3 :: NonEmpty Colour
 program3 = nreplicate 6 Violet
- where
-  nreplicate :: Int -> a -> NonEmpty a
-  nreplicate n a = a N.:| replicate (n - 1) a
+
+rawProgram4 :: T.Text
+rawProgram4 = "rybryb"
+
+program4 :: NonEmpty Colour
+program4 = [Red, Yellow, Blue, Red, Yellow, Blue]
+
+program4' :: NonEmpty Colour
+program4' = [Red, Red, Blue, Blue, Yellow, Yellow]
+
+rawProgram5 :: T.Text
+rawProgram5 = "vrvbvg"
+
+program5 :: NonEmpty Colour
+program5 = [Violet, Red, Violet, Blue, Violet, Green]
+
+program5' :: NonEmpty Colour
+program5' = [Red, Violet, Violet, Violet, Blue, Green]
 
 spec :: Spec
 spec = describe "Day 2" $ do
@@ -60,17 +78,16 @@ spec = describe "Day 2" $ do
     totalDistance Red program3 `shouldBe` Distance 35
 
   it "parse example 1" $
-    parse rawProgram1 `shouldBe` (Right program1)
+    parse rawProgram1 `shouldBe` Right program1
 
   it "parse example 2" $
-    parse rawProgram2 `shouldBe` (Right program2)
+    parse rawProgram2 `shouldBe` Right program2
 
   it "parse example 3" $
-    parse rawProgram3 `shouldBe` (Right program3)
+    parse rawProgram3 `shouldBe` Right program3
 
-  prop "" $
-    \l -> reverse (reverse l) == (l :: [Int])
+  it "rearrange example 4" $
+    rearrange program4 `shouldBe` program4'
 
-  xit "solve the puzzle" $ do
-    input <- T.readFile "resources/input2"
-    (solve input :: Either () Solution) `shouldBe` Right Solution
+  it "rearrange example 5" $
+    rearrange program5 `shouldBe` program5'
