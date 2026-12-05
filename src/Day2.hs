@@ -1,15 +1,17 @@
 {-# LANGUAGE DerivingVia #-}
 
-module Day2 where
+module Day2 (solve, program, solve1, simulation1, solve2, parse, totalDistance, travel, splitAtFirst, optimalRearrange, distance, Distance (..), Colour (..), Solution (..), colours) where
 
 import Args (Verbosity)
 import Control.Applicative ((<|>))
 import qualified Control.Monad.Combinators.NonEmpty as NE
 import Data.Bifunctor (Bifunctor (first))
+import Data.Foldable (fold)
 import Data.Foldable1 (fold1)
 import Data.Functor (($>))
 import Data.List.NonEmpty (NonEmpty)
 import qualified Data.List.NonEmpty as N
+import Data.Maybe (fromMaybe)
 import Data.Ord (Down (Down))
 import Data.Semigroup (Sum (..))
 import qualified Data.Text as T
@@ -42,7 +44,7 @@ data Colour
 
 newtype Distance = Distance Int
   deriving (Eq, Show, Ord) via Int
-  deriving (Semigroup) via (Sum Int)
+  deriving (Semigroup, Monoid) via (Sum Int)
 
 colours :: [Colour]
 colours = [minBound .. maxBound]
@@ -68,10 +70,29 @@ solve1 :: NonEmpty Colour -> Distance
 solve1 = totalDistance startingColour
 
 solve2 :: NonEmpty Colour -> Distance
-solve2 = solve1 . rearrange
+solve2 = solve1 . optimalRearrange
 
-rearrange :: NonEmpty Colour -> NonEmpty Colour
-rearrange = N.sortOn (Down . distance startingColour)
+optimalRearrange :: NonEmpty Colour -> NonEmpty Colour
+optimalRearrange = N.sortOn (Down . distance startingColour)
+
+simulation1 :: NonEmpty Colour -> Distance
+simulation1 = fold . fold . travel waypoints
+ where
+  waypoints = N.fromList (drop 1 (cycle colours))
+
+travel :: NonEmpty Colour -> NonEmpty Colour -> Maybe [Distance]
+travel waypoints destinations = go (N.toList waypoints) (N.toList destinations)
+ where
+  go _ [] = Just []
+  go remaining (destination : rest) = do
+    (prefix, suffix) <- splitAtFirst destination remaining
+    (Distance (length prefix) :) <$> go suffix rest
+
+splitAtFirst :: (Eq a) => a -> [a] -> Maybe ([a], [a])
+splitAtFirst _ [] = Nothing
+splitAtFirst a (h : t)
+  | h == a = Just ([h], t)
+  | otherwise = first (h :) <$> splitAtFirst a t
 
 type Parser = Parsec Void T.Text
 

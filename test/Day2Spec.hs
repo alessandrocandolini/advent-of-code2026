@@ -4,9 +4,13 @@ module Day2Spec where
 
 import Data.List.NonEmpty (NonEmpty)
 import qualified Data.List.NonEmpty as N
+import Data.Maybe (isJust)
 import qualified Data.Text as T
 import Day2
 import Test.Hspec
+import Test.Hspec.QuickCheck (prop)
+import Test.QuickCheck (Arbitrary, Gen, conjoin, counterexample, elements, forAll, shuffle, vectorOf, (===))
+import Test.QuickCheck.Arbitrary (Arbitrary (arbitrary))
 
 rawProgram1 :: T.Text
 rawProgram1 = "roygbv"
@@ -47,6 +51,12 @@ program5 = [Violet, Red, Violet, Blue, Violet, Green]
 program5' :: NonEmpty Colour
 program5' = [Red, Violet, Violet, Violet, Blue, Green]
 
+instance Arbitrary Colour where
+  arbitrary = elements colours
+
+rearrangements :: NonEmpty a -> Gen (NonEmpty a)
+rearrangements = fmap N.fromList . shuffle . N.toList
+
 spec :: Spec
 spec = describe "Day 2" $ do
   it "distance example 1" $
@@ -64,6 +74,9 @@ spec = describe "Day 2" $ do
   it "distance example 5" $
     distance Violet Blue `shouldBe` Distance 5
 
+  it "distance is not symmetric (ie, it's not a metrics)" $
+    distance Orange Violet `shouldNotBe` distance Violet Orange
+
   it "total distance example 1" $
     totalDistance Red program1 `shouldBe` Distance 11
 
@@ -72,6 +85,44 @@ spec = describe "Day 2" $ do
 
   it "total distance example 3" $
     totalDistance Red program3 `shouldBe` Distance 35
+
+  it "travel consumes the supplied waypoints without assuming a starting colour" $
+    travel [Blue, Orange, Green, Violet] [Orange, Violet]
+      `shouldBe` Just [Distance 2, Distance 2]
+
+  it "travel counts a match at the first waypoint as one step" $
+    travel [Blue, Green] [Blue] `shouldBe` Just [Distance 1]
+
+  it "travel uses a new waypoint for a repeated destination" $
+    travel [Blue, Orange, Blue] [Blue, Blue]
+      `shouldBe` Just [Distance 1, Distance 2]
+
+  it "travel fails when the first destination is absent" $
+    travel [Blue, Orange] [Red] `shouldBe` Nothing
+
+  it "travel fails when the waypoints run out before all destinations are reached" $
+    travel [Blue] [Blue, Blue] `shouldBe` Nothing
+
+  prop "splitAtFirst succeeds exactly when the target occurs in the list" $
+    \target values ->
+      isJust (splitAtFirst target (values :: [Colour]))
+        === (target `elem` values)
+
+  prop "concatenating the split reconstructs the original list" $
+    \values ->
+      let original = N.toList values :: [Colour]
+       in forAll (elements original) $ \target ->
+            fmap (uncurry (<>)) (splitAtFirst target original)
+              === Just original
+
+  it "simulation1 moves to the next red for an initial red instruction" $
+    simulation1 [Red] `shouldBe` Distance 6
+
+  it "simulation1 moves one step for an initial orange instruction" $
+    simulation1 [Orange] `shouldBe` Distance 1
+
+  prop "part 1 agrees with travel along the repeating colour cycle" $
+    \destinations -> simulation1 destinations === solve1 destinations
 
   it "parse example 1" $
     parse rawProgram1 `shouldBe` Right program1
@@ -89,10 +140,10 @@ spec = describe "Day 2" $ do
     parse rawProgram5 `shouldBe` Right program5
 
   it "rearrange example 4" $
-    rearrange program4 `shouldBe` program4'
+    optimalRearrange program4 `shouldBe` program4'
 
   it "rearrange example 5" $
-    rearrange program5 `shouldBe` program5'
+    optimalRearrange program5 `shouldBe` program5'
 
   it "solve example 1 part 1" $
     fmap solution1 (solve rawProgram1) `shouldBe` Right (Distance 11)
@@ -114,3 +165,14 @@ spec = describe "Day 2" $ do
 
   it "solve example 7 part 2" $
     fmap solution2 (solve "roygbvroygbvroygbv") `shouldBe` Right (Distance 103)
+
+  prop "no rearrangement travels farther than the optimal order" $
+    \destinations ->
+      forAll (vectorOf 100 (rearrangements destinations)) $
+        \candidates ->
+          let optimal = solve2 destinations
+           in conjoin
+                [ counterexample ("Rearrangement: " <> show candidate) $
+                    solve1 candidate <= optimal
+                | candidate <- candidates
+                ]
