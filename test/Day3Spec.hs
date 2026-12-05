@@ -4,6 +4,7 @@
 module Day3Spec where
 
 import Control.Applicative.Combinators (choice)
+import Control.Comonad.Traced (traced)
 import qualified Data.Text as T
 import qualified Data.Text.IO as T
 import Day3
@@ -42,3 +43,12 @@ spec = describe "Day 3" $ do
 
   it "semidirect product example 1" $
     Transform (Point (1, 1)) (Scale 1) <> Transform (Point (0, 0)) (Scale 2) `shouldBe` Transform (Point (1, 1)) (Scale 2)
+
+  it "observe relative coordinates of vertices (without scaling)" $
+    vertices coordinates
+      `shouldBe` Vertices
+        { topLeft = point 0 0
+        , topRight = point 1 0
+        , bottomLeft = point 0 1
+        , bottomRight = point 1 1
+        }
