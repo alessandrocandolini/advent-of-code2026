@@ -6,11 +6,28 @@ import Data.List.NonEmpty (NonEmpty)
 import qualified Data.List.NonEmpty as N
 import Data.Maybe (isJust)
 import qualified Data.Text as T
-import Day2
-import Test.Hspec
+import Day2 (
+  Colour (..),
+  Distance (Distance),
+  Solution (solution1, solution2),
+  colours,
+  distance,
+  optimalRearrange,
+  parse,
+  simulation1,
+  solve,
+  solve1,
+  solve2,
+  splitAtFirst,
+  totalDistance,
+  travel,
+  zipWhen,
+ )
+import Test.Hspec (Spec, describe, it, shouldBe, shouldNotBe)
 import Test.Hspec.QuickCheck (prop)
 import Test.QuickCheck (Arbitrary, Gen, conjoin, counterexample, elements, forAll, shuffle, vectorOf, (===))
 import Test.QuickCheck.Arbitrary (Arbitrary (arbitrary))
+import Test.QuickCheck.Property ((==>))
 
 rawProgram1 :: T.Text
 rawProgram1 = "roygbv"
@@ -87,21 +104,23 @@ spec = describe "Day 2" $ do
     totalDistance Red program3 `shouldBe` Distance 35
 
   it "travel starts at the first supplied waypoint" $
-    travel [Blue, Orange, Green, Violet] [Orange, Violet]
-      `shouldBe` Just [Distance 1, Distance 2]
+    travel [Blue, Orange, Green, Violet] [Orange, Violet] `shouldBe` Just [Distance 1, Distance 2]
 
-  it "travel does not count the current position as an arrival" $
-    travel [Blue, Green] [Blue] `shouldBe` Nothing
-
-  it "travel uses a new waypoint for a repeated destination" $
-    travel [Blue, Orange, Blue, Green, Blue] [Blue, Blue]
-      `shouldBe` Just [Distance 2, Distance 2]
-
-  it "travel fails when the first destination is absent" $
+  it "travel fails when the destination is absent" $
     travel [Blue, Orange] [Red] `shouldBe` Nothing
+
+  it "travel fails when the destination is absent (case of same colour of current position)" $
+    travel [Blue, Green] [Blue] `shouldBe` Nothing
 
   it "travel fails when the waypoints run out before all destinations are reached" $
     travel [Blue, Orange] [Orange, Blue] `shouldBe` Nothing
+
+  it "travel fails when the waypoints run out before all destinations are reached (case of same colour of current position)" $
+    travel [Blue, Orange] [Orange, Orange] `shouldBe` Nothing
+
+  it "travel uses a new waypoint for a repeated destination" $
+    travel [Blue, Orange, Blue, Blue] [Blue, Blue]
+      `shouldBe` Just [Distance 2, Distance 1]
 
   prop "splitAtFirst succeeds exactly when the target occurs in the list" $
     \target values ->
@@ -114,6 +133,20 @@ spec = describe "Day 2" $ do
        in forAll (elements original) $ \target ->
             fmap (uncurry (<>)) (splitAtFirst target original)
               === Just original
+
+  prop "zipWhen a list with itself returns all the content of the list" $
+    \as -> (not . null) (as :: [Int]) ==> zipWhen (==) as as === fmap (\a -> Just (a, a)) as
+
+  it "zipWhen positive integers and positive even numbers results in a list with positive even numbers" $
+    let
+      numbers, evenNumbers :: [Int]
+      numbers = [0 .. 100]
+      evenNumbers = fmap (2 *) numbers
+      f n
+        | even n = Just (n, n)
+        | otherwise = Nothing
+     in
+      zipWhen (==) numbers evenNumbers `shouldBe` fmap f numbers
 
   it "simulation1 moves to the next red for an initial red instruction" $
     simulation1 [Red] `shouldBe` Distance 6

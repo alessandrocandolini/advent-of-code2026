@@ -1,6 +1,6 @@
 {-# LANGUAGE DerivingVia #-}
 
-module Day2 (solve, program, solve1, simulation1, solve2, parse, totalDistance, travel, splitAtFirst, optimalRearrange, distance, Distance (..), Colour (..), Solution (..), colours) where
+module Day2 (solve, program, solve1, simulation1, solve2, parse, totalDistance, travel, splitAtFirst, optimalRearrange, distance, Distance (..), Colour (..), Solution (..), colours, zipWhen) where
 
 import Args (Verbosity)
 import Control.Applicative ((<|>))
@@ -11,7 +11,7 @@ import Data.Foldable1 (fold1)
 import Data.Functor (($>))
 import Data.List.NonEmpty (NonEmpty)
 import qualified Data.List.NonEmpty as N
-import Data.Maybe (fromMaybe)
+import Data.Maybe (catMaybes)
 import Data.Ord (Down (Down))
 import Data.Semigroup (Sum (..))
 import qualified Data.Text as T
@@ -75,19 +75,32 @@ solve2 = solve1 . optimalRearrange
 optimalRearrange :: NonEmpty Colour -> NonEmpty Colour
 optimalRearrange = N.sortOn (Down . distance startingColour)
 
+-- Less performant simulation of explicit travelling between waypoints, used as model checking
 simulation1 :: NonEmpty Colour -> Distance
 simulation1 = fold . fold . travel waypoints
  where
   waypoints = N.fromList (cycle colours)
 
--- The first waypoint is the current position; every instruction moves forward.
+indexed :: NonEmpty a -> NonEmpty (a, Int)
+indexed = flip N.zip (N.iterate (+ 1) 0)
+
 travel :: NonEmpty Colour -> NonEmpty Colour -> Maybe [Distance]
-travel waypoints destinations = go (N.tail waypoints) (N.toList destinations)
+travel waypoints destinations = result
  where
-  go _ [] = Just []
-  go remaining (destination : rest) = do
-    (prefix, suffix) <- splitAtFirst destination remaining
-    (Distance (length prefix) :) <$> go suffix rest
+  matches = catMaybes $ zipWhen ((==) . fst) ((N.tail . indexed) waypoints) (N.toList destinations)
+  indexes = fmap (snd . fst) matches
+  result =
+    if length matches == length destinations
+      then Just (fmap Distance (zipWith (-) indexes (0 : indexes)))
+      else Nothing
+
+zipWhen :: (a -> b -> Bool) -> [a] -> [b] -> [Maybe (a, b)]
+zipWhen _ [] _ = []
+zipWhen _ _ [] = []
+zipWhen p (a : as) (b : bs) =
+  if p a b
+    then Just (a, b) : zipWhen p as bs
+    else Nothing : zipWhen p as (b : bs) -- consume, don't consume b
 
 splitAtFirst :: (Eq a) => a -> [a] -> Maybe ([a], [a])
 splitAtFirst _ [] = Nothing
