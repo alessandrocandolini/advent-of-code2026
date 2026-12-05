@@ -86,22 +86,22 @@ spec = describe "Day 2" $ do
   it "total distance example 3" $
     totalDistance Red program3 `shouldBe` Distance 35
 
-  it "travel consumes the supplied waypoints without assuming a starting colour" $
+  it "travel starts at the first supplied waypoint" $
     travel [Blue, Orange, Green, Violet] [Orange, Violet]
-      `shouldBe` Just [Distance 2, Distance 2]
+      `shouldBe` Just [Distance 1, Distance 2]
 
-  it "travel counts a match at the first waypoint as one step" $
-    travel [Blue, Green] [Blue] `shouldBe` Just [Distance 1]
+  it "travel does not count the current position as an arrival" $
+    travel [Blue, Green] [Blue] `shouldBe` Nothing
 
   it "travel uses a new waypoint for a repeated destination" $
-    travel [Blue, Orange, Blue] [Blue, Blue]
-      `shouldBe` Just [Distance 1, Distance 2]
+    travel [Blue, Orange, Blue, Green, Blue] [Blue, Blue]
+      `shouldBe` Just [Distance 2, Distance 2]
 
   it "travel fails when the first destination is absent" $
     travel [Blue, Orange] [Red] `shouldBe` Nothing
 
   it "travel fails when the waypoints run out before all destinations are reached" $
-    travel [Blue] [Blue, Blue] `shouldBe` Nothing
+    travel [Blue, Orange] [Orange, Blue] `shouldBe` Nothing
 
   prop "splitAtFirst succeeds exactly when the target occurs in the list" $
     \target values ->

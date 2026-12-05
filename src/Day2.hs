@@ -78,10 +78,11 @@ optimalRearrange = N.sortOn (Down . distance startingColour)
 simulation1 :: NonEmpty Colour -> Distance
 simulation1 = fold . fold . travel waypoints
  where
-  waypoints = N.fromList (drop 1 (cycle colours))
+  waypoints = N.fromList (cycle colours)
 
+-- The first waypoint is the current position; every instruction moves forward.
 travel :: NonEmpty Colour -> NonEmpty Colour -> Maybe [Distance]
-travel waypoints destinations = go (N.toList waypoints) (N.toList destinations)
+travel waypoints destinations = go (N.tail waypoints) (N.toList destinations)
  where
   go _ [] = Just []
   go remaining (destination : rest) = do
