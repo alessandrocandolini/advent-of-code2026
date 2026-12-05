@@ -4,7 +4,8 @@ module Day3 where
 
 import Args (Verbosity)
 import Control.Applicative ((<|>))
-import Control.Comonad.Traced (Traced)
+import Control.Comonad (extend, extract)
+import Control.Comonad.Traced (Traced, trace, traced)
 import Data.Bifunctor (Bifunctor (bimap), first)
 import Data.Functor (($>))
 import Data.Semigroup (Product (..), Sum (..))
@@ -51,6 +52,37 @@ instance Semigroup Transform where
 instance Monoid Transform where
   mempty = Transform mempty mempty
 
+type Space a = Traced Transform a
+
+data Vertices a = Vertices {topLeft :: a, topRight :: a, bottomLeft :: a, bottomRight :: a} deriving (Eq, Show)
+
+experiments :: (Monoid m, Functor f) => f m -> Traced m a -> f a
+experiments = undefined
+
+right :: Transform
+right = Transform (point 1 0) mempty
+
+up :: Transform
+up = Transform (point 0 1) mempty
+
+vertices :: Space a -> Vertices a
+vertices w =
+  Vertices
+    { topLeft = extract w
+    , topRight = trace right w
+    , bottomLeft = trace up w
+    , bottomRight = trace (up <> right) w
+    }
+
+coordinates :: Space Point
+coordinates = traced shift
+
+coordinatesWithContent :: Space a -> Space (Point, a)
+coordinatesWithContent w = (,) <$> coordinates <*> w
+
+allVertices :: Space a -> Space (Vertices a)
+allVertices = extend vertices
+
 data Grid a = Grid
   { width :: Int
   , height :: Int
@@ -58,30 +90,15 @@ data Grid a = Grid
   }
   deriving (Eq, Show)
 
-type Space a = Traced Transform a
-
 data GridError = InconsistentGrid deriving (Eq, Show, Ord)
 
 fromNestedList :: [[a]] -> Either GridError (Grid a)
 fromNestedList as = undefined
 
-allSquares :: Grid a -> [Square a]
-allSquares = undefined
-
-data Square a = Square {vertices :: Vertices a, size :: Int} deriving (Eq, Show)
-
-data Vertices a = Vertices {topLeft :: a, topRight :: a, bottomLeft :: a, bottomRight :: a} deriving (Eq, Show)
-
 hasVerticesEqualTo :: (Eq a) => a -> Vertices a -> Bool
 hasVerticesEqualTo a v = topLeft v == a && topRight v == a && bottomLeft v == a && bottomRight v == a
 
-countSquaresWithVerticesEqualTo :: (Eq a) => a -> Grid a -> Int
-countSquaresWithVerticesEqualTo a = length . filter (hasVerticesEqualTo a) . fmap vertices . allSquares
-
 data Tile = Tree | Ground deriving (Eq, Show)
-
-solve1 :: Grid Tile -> Int
-solve1 = countSquaresWithVerticesEqualTo Tree
 
 type Parser = Parsec GridError T.Text
 
