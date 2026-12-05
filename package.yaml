@@ -34,6 +34,7 @@ dependencies:
 - array
 - parser-combinators
 - int-like
+- monoid-extras
 
 default-extensions:
 - OverloadedStrings
@@ -76,6 +77,8 @@ tests:
     - hspec
     - hspec-discover
     - QuickCheck
+    - quickcheck-classes
+    - hspec-quickcheck-classes
     build-tools:
     - hspec-discover
 
