@@ -8,7 +8,7 @@ import Control.Comonad (extend, extract)
 import Control.Comonad.Traced (Traced, trace, traced)
 import Data.Bifunctor (Bifunctor (bimap), first)
 import Data.Functor (($>))
-import Data.Semigroup (Product (..), Sum (..))
+import Data.Semigroup (Product (..), Sum (..), mtimesDefault)
 import qualified Data.Text as T
 import Data.Vector (Vector)
 import Text.Megaparsec (Parsec, ShowErrorComponent (showErrorComponent), customFailure, eof, errorBundlePretty, runParser, sepEndBy, some)
@@ -22,6 +22,8 @@ program _ = print . (solve :: T.Text -> Either () Solution)
 
 solve :: T.Text -> Either a Solution
 solve = const (Right Solution)
+
+data Point = Point Int Int deriving (Eq, Show)
 
 newtype Translation = Translation (Int, Int)
   deriving (Eq, Show)
@@ -84,15 +86,39 @@ experiments w = fmap (`trace` w)
 observe :: (Monoid m, Functor f) => (Traced m a -> b) -> Traced m a -> f m -> f b
 observe p = experiments . extend p
 
-coordinates :: Space Translation
-coordinates = traced translation
+coordinates :: Point -> Space Point
+coordinates p = traced (`applySimilarity` p)
+ where
+  fromOrigin :: Point -> Translation
+  fromOrigin (Point a b) = Translation (a, b)
 
-coordinatesWithContent :: Space a -> Space (Translation, a)
-coordinatesWithContent w = (,) <$> coordinates <*> w
+  atOrigin :: Translation -> Point
+  atOrigin (Translation (a, b)) = Point a b
+
+  applySimilarity :: Similarity -> Point -> Point
+  applySimilarity (Similarity t s) = atOrigin . (t <>) . scalePoint s . fromOrigin
+
+coordinatesWithContent :: Point -> Space a -> Space (Point, a)
+coordinatesWithContent o w = (,) <$> coordinates o <*> w
+
+newtype Width = Width Word deriving (Eq, Show, Num) via Word
+
+newtype Height = Height Word deriving (Eq, Show, Num) via Word
+
+admissibleSimilarities :: Width -> Height -> [Similarity]
+admissibleSimilarities (Width w) (Height h) =
+  do
+    s <- [1 .. min w h - 1]
+    x <- [0 .. w - 1 - s]
+    y <- [0 .. h - 1 - s]
+    pure $ mtimesDefault x shiftRight <> mtimesDefault y shiftUp <> dilate s
+
+observations :: Width -> Height -> Point -> Space a -> [Vertices (Point, a)]
+observations w h o s = observe unitSquare (coordinatesWithContent o s) (admissibleSimilarities w h)
 
 data Grid a = Grid
-  { width :: Int
-  , height :: Int
+  { width :: Width
+  , height :: Height
   , cells :: Vector a
   }
   deriving (Eq, Show)

@@ -45,34 +45,46 @@ spec = describe "Day 3" $ do
     Similarity (Translation (1, 1)) (Dilation 1) <> Similarity (Translation (0, 0)) (Dilation 2) `shouldBe` Similarity (Translation (1, 1)) (Dilation 2)
 
   it "observe relative coordinates of vertices (without scaling)" $
-    unitSquare coordinates
+    unitSquare (coordinates (Point 0 0))
       `shouldBe` Vertices
-        { topLeft = Translation (0, 0)
-        , topRight = Translation (1, 0)
-        , bottomLeft = Translation (0, 1)
-        , bottomRight = Translation (1, 1)
+        { topLeft = Point 0 0
+        , topRight = Point 1 0
+        , bottomLeft = Point 0 1
+        , bottomRight = Point 1 1
         }
 
   it "observe a subset of the orbit" $
-    observation unitSquare coordinates [mempty, shiftRight, dilate 2, dilate 3 <> shiftRight]
+    observe unitSquare (coordinates (Point 0 0)) [mempty, shiftRight, dilate 2, dilate 3 <> shiftRight]
       `shouldBe` [ Vertices
-                     (Translation (0, 0))
-                     (Translation (1, 0))
-                     (Translation (0, 1))
-                     (Translation (1, 1))
+                     (Point 0 0)
+                     (Point 1 0)
+                     (Point 0 1)
+                     (Point 1 1)
                  , Vertices
-                     (Translation (1, 0))
-                     (Translation (2, 0))
-                     (Translation (1, 1))
-                     (Translation (2, 1))
+                     (Point 1 0)
+                     (Point 2 0)
+                     (Point 1 1)
+                     (Point 2 1)
                  , Vertices
-                     (Translation (0, 0))
-                     (Translation (2, 0))
-                     (Translation (0, 2))
-                     (Translation (2, 2))
+                     (Point 0 0)
+                     (Point 2 0)
+                     (Point 0 2)
+                     (Point 2 2)
                  , Vertices
-                     (Translation (3, 0))
-                     (Translation (6, 0))
-                     (Translation (3, 3))
-                     (Translation (6, 3))
+                     (Point 3 0)
+                     (Point 6 0)
+                     (Point 3 3)
+                     (Point 6 3)
+                 ]
+
+  it "admissibleSimilarities counter" $
+    length (admissibleSimilarities 5 5) `shouldBe` 30
+
+  it "observations" $
+    observations 2 2 (Point 0 0) (pure Tree)
+      `shouldBe` [ Vertices
+                     (Point 0 0, Tree)
+                     (Point 1 0, Tree)
+                     (Point 0 1, Tree)
+                     (Point 1 1, Tree)
                  ]
