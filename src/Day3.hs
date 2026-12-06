@@ -74,17 +74,14 @@ unitSquare w =
     , bottomRight = trace (shiftDown <> shiftRight) w
     }
 
--- a parameterised representation of the orbit of the unit square
--- extends in general produces the orbit of a pattern
-orbit :: Space a -> Space (Vertices a)
-orbit = extend unitSquare
-
 experiments :: (Monoid m, Functor f) => Traced m a -> f m -> f a
 experiments w = fmap (`trace` w)
 
 -- Used to "observe" an orbit (extend p is the orbit of the "canonical" pattern)
 observe :: (Monoid m, Functor f) => (Traced m a -> b) -> Traced m a -> f m -> f b
-observe p = experiments . extend p
+observe p = experiments . orbit
+ where
+  orbit = extend p
 
 coordinates :: Space Point
 coordinates = traced (atOrigin . translation)
