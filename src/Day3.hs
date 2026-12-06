@@ -39,15 +39,15 @@ data Similarity = Similarity
   }
   deriving (Eq, Show)
 
-scalePoint :: Dilation -> Translation -> Translation
-scalePoint (Dilation s) = Translation . bimap f f . unwrap
+dilateTranslation :: Dilation -> Translation -> Translation
+dilateTranslation (Dilation s) = Translation . bimap f f . unwrap
  where
   unwrap (Translation p) = p
   f = (*) (fromIntegral s)
 
 instance Semigroup Similarity where
-  -- semidirect product (ie, dilation dilates the translation)
-  (Similarity p s) <> (Similarity q t) = Similarity (p <> scalePoint s q) (s <> t)
+  -- non-commutative semidirect product (ie, dilation dilates the translation)
+  (Similarity p s) <> (Similarity q t) = Similarity (p <> dilateTranslation s q) (s <> t)
 
 instance Monoid Similarity where
   mempty = Similarity mempty mempty
@@ -59,8 +59,8 @@ type Space a = Traced Similarity a
 shiftRight :: Similarity
 shiftRight = Similarity (Translation (1, 0)) mempty
 
-shiftUp :: Similarity
-shiftUp = Similarity (Translation (0, 1)) mempty
+shiftDown :: Similarity
+shiftDown = Similarity (Translation (0, 1)) mempty
 
 dilate :: Word -> Similarity
 dilate scale = Similarity mempty (Dilation scale)
@@ -70,8 +70,8 @@ unitSquare w =
   Vertices
     { topLeft = extract w
     , topRight = trace shiftRight w
-    , bottomLeft = trace shiftUp w
-    , bottomRight = trace (shiftUp <> shiftRight) w
+    , bottomLeft = trace shiftDown w
+    , bottomRight = trace (shiftDown <> shiftRight) w
     }
 
 -- a parameterised representation of the orbit of the unit square
@@ -86,20 +86,13 @@ experiments w = fmap (`trace` w)
 observe :: (Monoid m, Functor f) => (Traced m a -> b) -> Traced m a -> f m -> f b
 observe p = experiments . extend p
 
-coordinates :: Point -> Space Point
-coordinates p = traced (`applySimilarity` p)
+coordinates :: Space Point
+coordinates = traced (atOrigin . translation)
  where
-  fromOrigin :: Point -> Translation
-  fromOrigin (Point a b) = Translation (a, b)
-
-  atOrigin :: Translation -> Point
   atOrigin (Translation (a, b)) = Point a b
 
-  applySimilarity :: Similarity -> Point -> Point
-  applySimilarity (Similarity t s) = atOrigin . (t <>) . scalePoint s . fromOrigin
-
-coordinatesWithContent :: Point -> Space a -> Space (Point, a)
-coordinatesWithContent o w = (,) <$> coordinates o <*> w
+coordinatesWithContent :: Space a -> Space (a, Point)
+coordinatesWithContent w = (,) <$> w <*> coordinates
 
 newtype Width = Width Word deriving (Eq, Show, Num) via Word
 
@@ -111,10 +104,10 @@ admissibleSimilarities (Width w) (Height h) =
     s <- [1 .. min w h - 1]
     x <- [0 .. w - 1 - s]
     y <- [0 .. h - 1 - s]
-    pure $ mtimesDefault x shiftRight <> mtimesDefault y shiftUp <> dilate s
+    pure $ mtimesDefault x shiftRight <> mtimesDefault y shiftDown <> dilate s
 
-observations :: Width -> Height -> Point -> Space a -> [Vertices (Point, a)]
-observations w h o s = observe unitSquare (coordinatesWithContent o s) (admissibleSimilarities w h)
+observations :: Width -> Height -> Space a -> [Vertices a]
+observations w h s = observe unitSquare s (admissibleSimilarities w h)
 
 data Grid a = Grid
   { width :: Width
@@ -124,6 +117,12 @@ data Grid a = Grid
   deriving (Eq, Show)
 
 data GridError = InconsistentGrid deriving (Eq, Show, Ord)
+
+lookupPoint :: Grid a -> Point -> Maybe a
+lookupPoint = undefined
+
+fromGrid :: Grid a -> Space (Maybe a)
+fromGrid = undefined
 
 fromNestedList :: [[a]] -> Either GridError (Grid a)
 fromNestedList as = undefined
