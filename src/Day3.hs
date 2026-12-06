@@ -23,65 +23,72 @@ program _ = print . (solve :: T.Text -> Either () Solution)
 solve :: T.Text -> Either a Solution
 solve = const (Right Solution)
 
-newtype Point = Point {unpoint :: (Int, Int)}
+newtype Translation = Translation (Int, Int)
   deriving (Eq, Show)
   deriving (Semigroup, Monoid) via (Sum Int, Sum Int)
 
-point :: Int -> Int -> Point
-point = curry Point
-
-newtype Scale = Scale Word
+newtype Dilation = Dilation Word
   deriving (Eq, Show) via Word
   deriving (Semigroup, Monoid) via (Product Word)
 
-scalePoint :: Scale -> Point -> Point
-scalePoint (Scale s) = Point . bimap f f . unpoint
- where
-  f = (*) (fromIntegral s)
-
-data Transform = Transform
-  { shift :: Point
-  , zoom :: Scale
+data Similarity = Similarity
+  { translation :: Translation
+  , dilation :: Dilation
   }
   deriving (Eq, Show)
 
-instance Semigroup Transform where
-  -- semidirect product
-  (Transform p s) <> (Transform q t) = Transform (p <> scalePoint s q) (s <> t)
+scalePoint :: Dilation -> Translation -> Translation
+scalePoint (Dilation s) = Translation . bimap f f . unwrap
+ where
+  unwrap (Translation p) = p
+  f = (*) (fromIntegral s)
 
-instance Monoid Transform where
-  mempty = Transform mempty mempty
+instance Semigroup Similarity where
+  -- semidirect product (ie, dilation dilates the translation)
+  (Similarity p s) <> (Similarity q t) = Similarity (p <> scalePoint s q) (s <> t)
 
-type Space a = Traced Transform a
+instance Monoid Similarity where
+  mempty = Similarity mempty mempty
 
 data Vertices a = Vertices {topLeft :: a, topRight :: a, bottomLeft :: a, bottomRight :: a} deriving (Eq, Show)
 
-experiments :: (Monoid m, Functor f) => f m -> Traced m a -> f a
-experiments = undefined
+type Space a = Traced Similarity a
 
-right :: Transform
-right = Transform (point 1 0) mempty
+shiftRight :: Similarity
+shiftRight = Similarity (Translation (1, 0)) mempty
 
-up :: Transform
-up = Transform (point 0 1) mempty
+shiftUp :: Similarity
+shiftUp = Similarity (Translation (0, 1)) mempty
 
-vertices :: Space a -> Vertices a
-vertices w =
+dilate :: Word -> Similarity
+dilate scale = Similarity mempty (Dilation scale)
+
+unitSquare :: Space a -> Vertices a
+unitSquare w =
   Vertices
     { topLeft = extract w
-    , topRight = trace right w
-    , bottomLeft = trace up w
-    , bottomRight = trace (up <> right) w
+    , topRight = trace shiftRight w
+    , bottomLeft = trace shiftUp w
+    , bottomRight = trace (shiftUp <> shiftRight) w
     }
 
-coordinates :: Space Point
-coordinates = traced shift
+-- a parameterised representation of the orbit of the unit square
+-- extends in general produces the orbit of a pattern
+orbit :: Space a -> Space (Vertices a)
+orbit = extend unitSquare
 
-coordinatesWithContent :: Space a -> Space (Point, a)
+experiments :: (Monoid m, Functor f) => Traced m a -> f m -> f a
+experiments w = fmap (`trace` w)
+
+-- Used to "observe" an orbit (extend p is the orbit of the "canonical" pattern)
+observe :: (Monoid m, Functor f) => (Traced m a -> b) -> Traced m a -> f m -> f b
+observe p = experiments . extend p
+
+coordinates :: Space Translation
+coordinates = traced translation
+
+coordinatesWithContent :: Space a -> Space (Translation, a)
 coordinatesWithContent w = (,) <$> coordinates <*> w
-
-allVertices :: Space a -> Space (Vertices a)
-allVertices = extend vertices
 
 data Grid a = Grid
   { width :: Int

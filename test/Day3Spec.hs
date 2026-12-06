@@ -25,30 +25,54 @@ example1 =
 #...#
 |]
 
-instance Arbitrary Point where
-  arbitrary = point <$> choose bounds <*> choose bounds
+instance Arbitrary Translation where
+  arbitrary = Translation <$> ((,) <$> choose bounds <*> choose bounds)
    where
     bounds = (-upperBound, upperBound)
     upperBound = 10
 
-instance Arbitrary Scale where
-  arbitrary = Scale <$> choose (1, 10)
+instance Arbitrary Dilation where
+  arbitrary = Dilation <$> choose (1, 10)
 
-instance Arbitrary Transform where
-  arbitrary = Transform <$> arbitrary <*> arbitrary
+instance Arbitrary Similarity where
+  arbitrary = Similarity <$> arbitrary <*> arbitrary
 
 spec :: Spec
 spec = describe "Day 3" $ do
-  testLaws @Transform [monoidLaws]
+  testLaws @Similarity [monoidLaws]
 
   it "semidirect product example 1" $
-    Transform (Point (1, 1)) (Scale 1) <> Transform (Point (0, 0)) (Scale 2) `shouldBe` Transform (Point (1, 1)) (Scale 2)
+    Similarity (Translation (1, 1)) (Dilation 1) <> Similarity (Translation (0, 0)) (Dilation 2) `shouldBe` Similarity (Translation (1, 1)) (Dilation 2)
 
   it "observe relative coordinates of vertices (without scaling)" $
-    vertices coordinates
+    unitSquare coordinates
       `shouldBe` Vertices
-        { topLeft = point 0 0
-        , topRight = point 1 0
-        , bottomLeft = point 0 1
-        , bottomRight = point 1 1
+        { topLeft = Translation (0, 0)
+        , topRight = Translation (1, 0)
+        , bottomLeft = Translation (0, 1)
+        , bottomRight = Translation (1, 1)
         }
+
+  it "observe a subset of the orbit" $
+    observation unitSquare coordinates [mempty, shiftRight, dilate 2, dilate 3 <> shiftRight]
+      `shouldBe` [ Vertices
+                     (Translation (0, 0))
+                     (Translation (1, 0))
+                     (Translation (0, 1))
+                     (Translation (1, 1))
+                 , Vertices
+                     (Translation (1, 0))
+                     (Translation (2, 0))
+                     (Translation (1, 1))
+                     (Translation (2, 1))
+                 , Vertices
+                     (Translation (0, 0))
+                     (Translation (2, 0))
+                     (Translation (0, 2))
+                     (Translation (2, 2))
+                 , Vertices
+                     (Translation (3, 0))
+                     (Translation (6, 0))
+                     (Translation (3, 3))
+                     (Translation (6, 3))
+                 ]
