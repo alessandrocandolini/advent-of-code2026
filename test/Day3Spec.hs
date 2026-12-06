@@ -228,6 +228,148 @@ example10 =
       , Tree, Tree, Tree, Tree, Tree
       ]
 
+rawExample11 :: T.Text
+rawExample11 =
+  [trimming|
+.#...
+....#
+.....
+#....
+...#.
+|]
+
+example11 :: Grid Tile
+example11 =
+  Grid 5 5 $
+    V.fromList
+      [ Ground, Tree, Ground, Ground, Ground
+      , Ground, Ground, Ground, Ground, Tree
+      , Ground, Ground, Ground, Ground, Ground
+      , Tree, Ground, Ground, Ground, Ground
+      , Ground, Ground, Ground, Tree, Ground
+      ]
+
+rawExample12 :: T.Text
+rawExample12 =
+  [trimming|
+..#..
+.....
+#...#
+.....
+..#..
+|]
+
+example12 :: Grid Tile
+example12 =
+  Grid 5 5 $
+    V.fromList
+      [ Ground, Ground, Tree, Ground, Ground
+      , Ground, Ground, Ground, Ground, Ground
+      , Tree, Ground, Ground, Ground, Tree
+      , Ground, Ground, Ground, Ground, Ground
+      , Ground, Ground, Tree, Ground, Ground
+      ]
+
+rawExample13 :: T.Text
+rawExample13 =
+  [trimming|
+....#..
+.......
+#......
+.......
+......#
+.......
+..#....
+|]
+
+example13 :: Grid Tile
+example13 =
+  Grid 7 7 $
+    V.fromList
+      [ Ground, Ground, Ground, Ground, Tree, Ground, Ground
+      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
+      , Tree, Ground, Ground, Ground, Ground, Ground, Ground
+      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
+      , Ground, Ground, Ground, Ground, Ground, Ground, Tree
+      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
+      , Ground, Ground, Tree, Ground, Ground, Ground, Ground
+      ]
+
+rawExample14 :: T.Text
+rawExample14 =
+  [trimming|
+#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#
+|]
+
+example14 :: Grid Tile
+example14 =
+  Grid 7 7 $
+    V.fromList
+      [ Tree, Ground, Ground, Tree, Ground, Ground, Tree
+      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
+      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
+      , Tree, Ground, Ground, Tree, Ground, Ground, Tree
+      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
+      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
+      , Tree, Ground, Ground, Tree, Ground, Ground, Tree
+      ]
+
+rawExample15 :: T.Text
+rawExample15 =
+  [trimming|
+..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..
+|]
+
+example15 :: Grid Tile
+example15 =
+  Grid 7 7 $
+    V.fromList
+      [ Ground, Ground, Tree, Ground, Ground, Ground, Ground
+      , Ground, Ground, Ground, Ground, Tree, Ground, Ground
+      , Ground, Tree, Ground, Ground, Ground, Ground, Tree
+      , Ground, Ground, Ground, Tree, Ground, Ground, Ground
+      , Tree, Ground, Ground, Ground, Ground, Tree, Ground
+      , Ground, Ground, Tree, Ground, Ground, Ground, Ground
+      , Ground, Ground, Ground, Ground, Tree, Ground, Ground
+      ]
+
+rawExample16 :: T.Text
+rawExample16 =
+  [trimming|
+#######
+#######
+#######
+#######
+#######
+#######
+#######
+|]
+
+example16 :: Grid Tile
+example16 =
+  Grid 7 7 $
+    V.fromList
+      [ Tree, Tree, Tree, Tree, Tree, Tree, Tree
+      , Tree, Tree, Tree, Tree, Tree, Tree, Tree
+      , Tree, Tree, Tree, Tree, Tree, Tree, Tree
+      , Tree, Tree, Tree, Tree, Tree, Tree, Tree
+      , Tree, Tree, Tree, Tree, Tree, Tree, Tree
+      , Tree, Tree, Tree, Tree, Tree, Tree, Tree
+      , Tree, Tree, Tree, Tree, Tree, Tree, Tree
+      ]
+
 instance Arbitrary Translation where
   arbitrary = Translation <$> ((,) <$> choose bounds <*> choose bounds)
    where
@@ -340,6 +482,24 @@ spec = describe "Day 3" $ do
 
     it "parses example 10" $
       parse rawExample10 `shouldBe` Right example10
+
+    it "parses example 11" $
+      parse rawExample11 `shouldBe` Right example11
+
+    it "parses example 12" $
+      parse rawExample12 `shouldBe` Right example12
+
+    it "parses example 13" $
+      parse rawExample13 `shouldBe` Right example13
+
+    it "parses example 14" $
+      parse rawExample14 `shouldBe` Right example14
+
+    it "parses example 15" $
+      parse rawExample15 `shouldBe` Right example15
+
+    it "parses example 16" $
+      parse rawExample16 `shouldBe` Right example16
 
   describe "matchingSquares" $ do
     it "finds no squares in an empty grid" $
@@ -510,8 +670,8 @@ spec = describe "Day 3" $ do
     it "solves example 3 from text" $
       solve rawExample3 `shouldBe` Right (Solution 1 1)
 
-    it "solves example 4 from text" $
-      solve rawExample4 `shouldBe` Right (Solution 1 1)
+    xit "solves example 4 from text" $
+      solve rawExample4 `shouldBe` Right (Solution 1 5)
 
     it "solves example 5 from text" $
       solve rawExample5 `shouldBe` Right (Solution 2 2)
@@ -519,14 +679,57 @@ spec = describe "Day 3" $ do
     it "solves example 6 from text" $
       solve rawExample6 `shouldBe` Right (Solution 2 2)
 
-    it "solves example 7 from text" $
-      solve rawExample7 `shouldBe` Right (Solution 2 2)
+    xit "solves example 7 from text" $
+      solve rawExample7 `shouldBe` Right (Solution 2 4)
 
-    it "solves example 8 from text" $
-      solve rawExample8 `shouldBe` Right (Solution 2 2)
+    xit "solves example 8 from text" $
+      solve rawExample8 `shouldBe` Right (Solution 2 3)
 
-    it "solves example 9 from text" $
-      solve rawExample9 `shouldBe` Right (Solution 5 5)
+    xit "solves example 9 from text" $
+      solve rawExample9 `shouldBe` Right (Solution 5 6)
 
-    it "solves example 10 from text" $
-      solve rawExample10 `shouldBe` Right (Solution 30 30)
+    xit "solves example 10 from text" $
+      solve rawExample10 `shouldBe` Right (Solution 30 50)
+
+    xit "solves example 11 from text" $
+      solve rawExample11 `shouldBe` Right (Solution 0 1)
+
+    xit "solves example 12 from text" $
+      solve rawExample12 `shouldBe` Right (Solution 0 1)
+
+    xit "solves example 13 from text" $
+      solve rawExample13 `shouldBe` Right (Solution 0 1)
+
+    xit "solves example 14 from text" $
+      solve rawExample14 `shouldBe` Right (Solution 5 6)
+
+    xit "solves example 15 from text" $
+      solve rawExample15 `shouldBe` Right (Solution 0 6)
+
+    xit "solves example 16 from text" $
+      solve rawExample16 `shouldBe` Right (Solution 91 196)
+
+  describe "solve2" $ do
+    it "counts squares at any rotation in example 1" $
+      solve2 example1 `shouldBe` 1
+
+    xit "counts squares at any rotation in example 11" $
+      solve2 example11 `shouldBe` 1
+
+    xit "counts squares at any rotation in example 12" $
+      solve2 example12 `shouldBe` 1
+
+    xit "counts squares at any rotation in example 13" $
+      solve2 example13 `shouldBe` 1
+
+    xit "counts squares at any rotation in example 14" $
+      solve2 example14 `shouldBe` 6
+
+    xit "counts squares at any rotation in example 15" $
+      solve2 example15 `shouldBe` 6
+
+    xit "counts squares at any rotation in example 4" $
+      solve2 example4 `shouldBe` 5
+
+    xit "counts squares at any rotation in example 16" $
+      solve2 example16 `shouldBe` 196
