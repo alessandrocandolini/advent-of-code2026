@@ -34,7 +34,6 @@ dependencies:
 - array
 - parser-combinators
 - int-like
-- monoid-extras
 
 default-extensions:
 - OverloadedStrings

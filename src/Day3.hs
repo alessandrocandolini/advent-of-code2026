@@ -1,3 +1,6 @@
+{-# LANGUAGE DeriveFoldable #-}
+{-# LANGUAGE DeriveFunctor #-}
+{-# LANGUAGE DeriveTraversable #-}
 {-# LANGUAGE DerivingVia #-}
 
 module Day3 where
@@ -8,20 +11,28 @@ import Control.Comonad (extend, extract)
 import Control.Comonad.Traced (Traced, trace, traced)
 import Data.Bifunctor (Bifunctor (bimap), first)
 import Data.Functor (($>))
+import Data.Maybe (mapMaybe)
 import Data.Semigroup (Product (..), Sum (..), mtimesDefault)
 import qualified Data.Text as T
 import Data.Vector (Vector)
+import qualified Data.Vector as V
 import Text.Megaparsec (Parsec, ShowErrorComponent (showErrorComponent), customFailure, eof, errorBundlePretty, runParser, sepEndBy, some)
 import Text.Megaparsec.Char (char, newline)
 import Text.Megaparsec.Stream (Stream)
 
-data Solution = Solution deriving (Eq, Show)
+data Solution = Solution
+  { solution1 :: Int
+  , solution2 :: Int
+  }
+  deriving (Eq, Show)
 
 program :: Verbosity -> T.Text -> IO ()
-program _ = print . (solve :: T.Text -> Either () Solution)
+program _ = print . solve
 
-solve :: T.Text -> Either a Solution
-solve = const (Right Solution)
+solve :: T.Text -> Either String Solution
+solve = fmap solveBoth . parse
+ where
+  solveBoth = Solution <$> solve1 <*> solve1
 
 data Point = Point Int Int deriving (Eq, Show)
 
@@ -52,7 +63,7 @@ instance Semigroup Similarity where
 instance Monoid Similarity where
   mempty = Similarity mempty mempty
 
-data Vertices a = Vertices {topLeft :: a, topRight :: a, bottomLeft :: a, bottomRight :: a} deriving (Eq, Show)
+data Vertices a = Vertices {topLeft :: a, topRight :: a, bottomLeft :: a, bottomRight :: a} deriving (Eq, Show, Functor, Foldable, Traversable)
 
 type Space a = Traced Similarity a
 
@@ -96,6 +107,8 @@ newtype Width = Width Word deriving (Eq, Show, Num) via Word
 newtype Height = Height Word deriving (Eq, Show, Num) via Word
 
 admissibleSimilarities :: Width -> Height -> [Similarity]
+admissibleSimilarities (Width 0) _ = []
+admissibleSimilarities _ (Height 0) = []
 admissibleSimilarities (Width w) (Height h) =
   do
     s <- [1 .. min w h - 1]
@@ -116,16 +129,42 @@ data Grid a = Grid
 data GridError = InconsistentGrid deriving (Eq, Show, Ord)
 
 lookupPoint :: Grid a -> Point -> Maybe a
-lookupPoint = undefined
+lookupPoint (Grid (Width w) (Height h) underlying) (Point a b)
+  | 0 <= a && fromIntegral a < w && 0 <= b && fromIntegral b < h = underlying V.!? (b * fromIntegral w + a)
+  | otherwise = Nothing
 
 fromGrid :: Grid a -> Space (Maybe a)
-fromGrid = undefined
+fromGrid grid = lookupPoint grid <$> coordinates
 
 fromNestedList :: [[a]] -> Either GridError (Grid a)
-fromNestedList as = undefined
+fromNestedList [] = Right (Grid 0 0 V.empty)
+fromNestedList [[]] = Right (Grid 0 0 V.empty)
+fromNestedList rows@(row : rest)
+  | w > 0 && all ((== w) . length) rest =
+      Right $
+        Grid
+          (Width (fromIntegral w))
+          (Height (fromIntegral (length rows)))
+          (V.fromList (concat rows))
+  | otherwise = Left InconsistentGrid
+ where
+  w = length row
 
-hasVerticesEqualTo :: (Eq a) => a -> Vertices a -> Bool
-hasVerticesEqualTo a v = topLeft v == a && topRight v == a && bottomLeft v == a && bottomRight v == a
+collectVertices :: Vertices (Maybe a, Point) -> Maybe (Vertices (a, Point))
+collectVertices = traverse (\(ma, p) -> (\a -> (a, p)) <$> ma)
+
+matchingSquares :: (Eq a) => a -> Grid a -> [Vertices (a, Point)]
+matchingSquares target grid =
+  filter (hasVerticesEqualTo ((== target) . fst)) $
+    mapMaybe collectVertices $
+      observations (width grid) (height grid) $
+        coordinatesWithContent (fromGrid grid)
+
+hasVerticesEqualTo :: (a -> Bool) -> Vertices a -> Bool
+hasVerticesEqualTo p v = p (topLeft v) && p (topRight v) && p (bottomLeft v) && p (bottomRight v)
+
+solve1 :: Grid Tile -> Int
+solve1 = length . matchingSquares Tree
 
 data Tile = Tree | Ground deriving (Eq, Show)
 
