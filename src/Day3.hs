@@ -32,7 +32,7 @@ program _ = print . solve
 solve :: T.Text -> Either String Solution
 solve = fmap solveBoth . parse
  where
-  solveBoth = Solution <$> solve1 <*> solve1
+  solveBoth = Solution <$> solve1 <*> solve2
 
 data Point = Point Int Int deriving (Eq, Show)
 
@@ -165,6 +165,9 @@ hasVerticesEqualTo p v = p (topLeft v) && p (topRight v) && p (bottomLeft v) && 
 
 solve1 :: Grid Tile -> Int
 solve1 = length . matchingSquares Tree
+
+solve2 :: Grid Tile -> Int
+solve2 = solve1
 
 data Tile = Tree | Ground deriving (Eq, Show)
 
