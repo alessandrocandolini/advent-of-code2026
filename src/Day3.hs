@@ -157,8 +157,7 @@ matchingSquares :: (Eq a) => a -> Grid a -> [Vertices (a, Point)]
 matchingSquares target grid =
   filter (hasVerticesEqualTo ((== target) . fst)) $
     mapMaybe collectVertices $
-      observations (width grid) (height grid) $
-        coordinatesWithContent (fromGrid grid)
+      observe unitSquare (coordinatesWithContent (fromGrid grid)) (admissibleSimilarities (width grid) (height grid))
 
 hasVerticesEqualTo :: (a -> Bool) -> Vertices a -> Bool
 hasVerticesEqualTo p v = p (topLeft v) && p (topRight v) && p (bottomLeft v) && p (bottomRight v)
