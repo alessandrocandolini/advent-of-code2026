@@ -4,7 +4,8 @@
 module Day3Spec where
 
 import Control.Applicative.Combinators (choice)
-import Control.Comonad.Traced (traced)
+import Control.Comonad (extend)
+import Control.Comonad.Traced (trace, traced)
 import qualified Data.Text as T
 import qualified Data.Text.IO as T
 import qualified Data.Vector as V
@@ -30,11 +31,31 @@ example1 :: Grid Tile
 example1 =
   Grid 5 5 $
     V.fromList
-      [ Tree, Ground, Ground, Ground, Tree
-      , Ground, Ground, Ground, Ground, Ground
-      , Ground, Ground, Ground, Ground, Ground
-      , Ground, Ground, Ground, Ground, Ground
-      , Tree, Ground, Ground, Ground, Tree
+      [ Tree
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Tree
       ]
 
 rawExample2 :: T.Text
@@ -51,11 +72,31 @@ example2 :: Grid Tile
 example2 =
   Grid 5 5 $
     V.fromList
-      [ Ground, Tree, Ground, Ground, Tree
-      , Ground, Ground, Ground, Ground, Ground
-      , Ground, Ground, Ground, Ground, Ground
-      , Ground, Tree, Ground, Ground, Tree
-      , Ground, Ground, Ground, Ground, Ground
+      [ Ground
+      , Tree
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
       ]
 
 rawExample3 :: T.Text
@@ -72,11 +113,31 @@ example3 :: Grid Tile
 example3 =
   Grid 5 5 $
     V.fromList
-      [ Ground, Ground, Ground, Ground, Ground
-      , Ground, Ground, Ground, Ground, Ground
-      , Ground, Tree, Tree, Ground, Ground
-      , Ground, Tree, Tree, Ground, Ground
-      , Ground, Ground, Ground, Ground, Ground
+      [ Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
       ]
 
 rawExample4 :: T.Text
@@ -93,11 +154,31 @@ example4 :: Grid Tile
 example4 =
   Grid 5 5 $
     V.fromList
-      [ Tree, Ground, Tree, Tree, Tree
-      , Ground, Tree, Tree, Ground, Tree
-      , Tree, Tree, Ground, Tree, Tree
-      , Ground, Tree, Ground, Tree, Ground
-      , Ground, Tree, Tree, Ground, Tree
+      [ Tree
+      , Ground
+      , Tree
+      , Tree
+      , Tree
+      , Ground
+      , Tree
+      , Tree
+      , Ground
+      , Tree
+      , Tree
+      , Tree
+      , Ground
+      , Tree
+      , Tree
+      , Ground
+      , Tree
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Tree
+      , Tree
+      , Ground
+      , Tree
       ]
 
 rawExample5 :: T.Text
@@ -113,10 +194,22 @@ example5 :: Grid Tile
 example5 =
   Grid 4 4 $
     V.fromList
-      [ Tree, Ground, Ground, Tree
-      , Ground, Tree, Tree, Ground
-      , Ground, Tree, Tree, Ground
-      , Tree, Ground, Ground, Tree
+      [ Tree
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Tree
+      , Tree
+      , Ground
+      , Ground
+      , Tree
+      , Tree
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Tree
       ]
 
 rawExample6 :: T.Text
@@ -133,11 +226,31 @@ example6 :: Grid Tile
 example6 =
   Grid 5 5 $
     V.fromList
-      [ Tree, Ground, Ground, Ground, Tree
-      , Ground, Ground, Ground, Ground, Ground
-      , Ground, Ground, Tree, Ground, Tree
-      , Ground, Ground, Ground, Ground, Ground
-      , Tree, Ground, Tree, Ground, Tree
+      [ Tree
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Tree
+      , Ground
+      , Tree
       ]
 
 rawExample7 :: T.Text
@@ -156,13 +269,55 @@ example7 :: Grid Tile
 example7 =
   Grid 7 7 $
     V.fromList
-      [ Tree, Ground, Ground, Ground, Tree, Ground, Ground
-      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
-      , Ground, Ground, Tree, Ground, Ground, Ground, Tree
-      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
-      , Tree, Ground, Ground, Ground, Tree, Ground, Ground
-      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
-      , Ground, Ground, Tree, Ground, Ground, Ground, Tree
+      [ Tree
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Tree
       ]
 
 rawExample8 :: T.Text
@@ -179,11 +334,31 @@ example8 :: Grid Tile
 example8 =
   Grid 5 5 $
     V.fromList
-      [ Ground, Tree, Tree, Ground, Ground
-      , Ground, Tree, Tree, Ground, Tree
-      , Ground, Ground, Ground, Ground, Ground
-      , Tree, Ground, Tree, Tree, Ground
-      , Ground, Ground, Tree, Tree, Ground
+      [ Ground
+      , Tree
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Tree
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Tree
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Tree
+      , Ground
       ]
 
 rawExample9 :: T.Text
@@ -200,11 +375,31 @@ example9 :: Grid Tile
 example9 =
   Grid 5 5 $
     V.fromList
-      [ Tree, Ground, Tree, Ground, Tree
-      , Ground, Ground, Ground, Ground, Ground
-      , Tree, Ground, Tree, Ground, Tree
-      , Ground, Ground, Ground, Ground, Ground
-      , Tree, Ground, Tree, Ground, Tree
+      [ Tree
+      , Ground
+      , Tree
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Tree
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Tree
+      , Ground
+      , Tree
       ]
 
 rawExample10 :: T.Text
@@ -221,11 +416,31 @@ example10 :: Grid Tile
 example10 =
   Grid 5 5 $
     V.fromList
-      [ Tree, Tree, Tree, Tree, Tree
-      , Tree, Tree, Tree, Tree, Tree
-      , Tree, Tree, Tree, Tree, Tree
-      , Tree, Tree, Tree, Tree, Tree
-      , Tree, Tree, Tree, Tree, Tree
+      [ Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
       ]
 
 rawExample11 :: T.Text
@@ -242,11 +457,31 @@ example11 :: Grid Tile
 example11 =
   Grid 5 5 $
     V.fromList
-      [ Ground, Tree, Ground, Ground, Ground
-      , Ground, Ground, Ground, Ground, Tree
-      , Ground, Ground, Ground, Ground, Ground
-      , Tree, Ground, Ground, Ground, Ground
-      , Ground, Ground, Ground, Tree, Ground
+      [ Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
       ]
 
 rawExample12 :: T.Text
@@ -263,11 +498,31 @@ example12 :: Grid Tile
 example12 =
   Grid 5 5 $
     V.fromList
-      [ Ground, Ground, Tree, Ground, Ground
-      , Ground, Ground, Ground, Ground, Ground
-      , Tree, Ground, Ground, Ground, Tree
-      , Ground, Ground, Ground, Ground, Ground
-      , Ground, Ground, Tree, Ground, Ground
+      [ Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
       ]
 
 rawExample13 :: T.Text
@@ -286,13 +541,55 @@ example13 :: Grid Tile
 example13 =
   Grid 7 7 $
     V.fromList
-      [ Ground, Ground, Ground, Ground, Tree, Ground, Ground
-      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
-      , Tree, Ground, Ground, Ground, Ground, Ground, Ground
-      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
-      , Ground, Ground, Ground, Ground, Ground, Ground, Tree
-      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
-      , Ground, Ground, Tree, Ground, Ground, Ground, Ground
+      [ Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
       ]
 
 rawExample14 :: T.Text
@@ -311,13 +608,55 @@ example14 :: Grid Tile
 example14 =
   Grid 7 7 $
     V.fromList
-      [ Tree, Ground, Ground, Tree, Ground, Ground, Tree
-      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
-      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
-      , Tree, Ground, Ground, Tree, Ground, Ground, Tree
-      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
-      , Ground, Ground, Ground, Ground, Ground, Ground, Ground
-      , Tree, Ground, Ground, Tree, Ground, Ground, Tree
+      [ Tree
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Tree
       ]
 
 rawExample15 :: T.Text
@@ -336,13 +675,55 @@ example15 :: Grid Tile
 example15 =
   Grid 7 7 $
     V.fromList
-      [ Ground, Ground, Tree, Ground, Ground, Ground, Ground
-      , Ground, Ground, Ground, Ground, Tree, Ground, Ground
-      , Ground, Tree, Ground, Ground, Ground, Ground, Tree
-      , Ground, Ground, Ground, Tree, Ground, Ground, Ground
-      , Tree, Ground, Ground, Ground, Ground, Tree, Ground
-      , Ground, Ground, Tree, Ground, Ground, Ground, Ground
-      , Ground, Ground, Ground, Ground, Tree, Ground, Ground
+      [ Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Ground
+      , Tree
+      , Ground
+      , Ground
       ]
 
 rawExample16 :: T.Text
@@ -361,13 +742,55 @@ example16 :: Grid Tile
 example16 =
   Grid 7 7 $
     V.fromList
-      [ Tree, Tree, Tree, Tree, Tree, Tree, Tree
-      , Tree, Tree, Tree, Tree, Tree, Tree, Tree
-      , Tree, Tree, Tree, Tree, Tree, Tree, Tree
-      , Tree, Tree, Tree, Tree, Tree, Tree, Tree
-      , Tree, Tree, Tree, Tree, Tree, Tree, Tree
-      , Tree, Tree, Tree, Tree, Tree, Tree, Tree
-      , Tree, Tree, Tree, Tree, Tree, Tree, Tree
+      [ Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
+      , Tree
       ]
 
 instance Arbitrary Translation where
@@ -397,6 +820,15 @@ spec = describe "Day 3" $ do
         , bottomLeft = Point 0 1
         , bottomRight = Point 1 1
         }
+
+  it "observe a subset of the orbit" $
+    -- (Trace m a -> b) -> Trace m a -> m
+    trace shiftRight (extend unitSquare coordinates)
+      `shouldBe` Vertices
+        (Point 1 0)
+        (Point 2 0)
+        (Point 1 1)
+        (Point 2 1)
 
   it "observe a subset of the orbit" $
     observe unitSquare coordinates [mempty, shiftRight, dilate 2, dilate 3 <> shiftRight]
